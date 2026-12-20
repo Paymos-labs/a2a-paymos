@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Paymos-labs/a2a-paymos/tree/main/schemas/v1/payment-settlement.schema.json",
+  "title": "paymos.payment.settlement",
+  "description": "Verified terminal Paymos invoice settlement payload emitted by a Merchant Agent after constant-time HMAC-SHA256 webhook verification or authenticated API reconciliation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["invoice_id", "status", "is_final", "is_test", "verified_via", "settled_at"],
+  "properties": {
+    "invoice_id": {
+      "type": "string",
+      "pattern": "^inv_[A-Za-z0-9][A-Za-z0-9_-]{0,123}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["paid", "paid_over", "underpaid", "expired", "cancelled"]
+    },
+    "is_final": {
+      "const": true
+    },
+    "is_test": {
+      "type": "boolean"
+    },
+    "verified_via": {
+      "type": "string",
+      "enum": ["webhook_hmac_sha256", "api_poll"]
+    },
+    "settled_at": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "invoice.paid",
+        "invoice.paid_over",
+        "invoice.underpaid",
+        "invoice.expired",
+        "invoice.cancelled",
+        "invoice.paid_late"
+      ]
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^prj_[A-Za-z0-9][A-Za-z0-9_-]{0,123}$"
+    },
+    "external_order_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "expires_at": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "completed_at": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "paid_late_at": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "payment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "network": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "currency": { "type": "string", "enum": ["USDT", "USDC", "USD1", "DAI", "XAUT"] },
+        "chain_id": {
+          "oneOf": [
+            { "type": "integer", "minimum": 1 },
+            { "type": "integer", "enum": [-239, -21, -15, -2] },
+            { "type": "null" }
+          ]
+        },
+        "address": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "contract_address": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "expected": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "paid": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "remaining": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "fee": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "net": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "exchange_rate": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "received": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "tx_hash": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "transfers": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tx_hash", "amount", "status"],
+            "properties": {
+              "tx_hash": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "amount": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+              "status": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "created_at": { "type": "integer", "minimum": 1 },
+              "confirmed_at": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 1 },
+                  { "type": "null" }
+                ]
+              },
+              "required_confirmations": { "type": "integer", "minimum": 0 },
+              "estimated_confirmation_at": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 1 },
+                  { "type": "null" }
+                ]
+              },
+              "explorer_url": {
+                "oneOf": [
+                  { "type": "string" },
+                  { "type": "null" }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "paid_late_at": {}
+        },
+        "required": ["paid_late_at"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["expired", "underpaid"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "const": "invoice.paid_late"
+          }
+        },
+        "required": ["event_type"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["expired", "underpaid"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "event_type": { "const": "invoice.paid" } },
+        "required": ["event_type"]
+      },
+      "then": {
+        "type": "object",
+        "properties": { "status": { "const": "paid" } }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "event_type": { "const": "invoice.paid_over" } },
+        "required": ["event_type"]
+      },
+      "then": {
+        "type": "object",
+        "properties": { "status": { "const": "paid_over" } }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "event_type": { "const": "invoice.underpaid" } },
+        "required": ["event_type"]
+      },
+      "then": {
+        "type": "object",
+        "properties": { "status": { "const": "underpaid" } }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "event_type": { "const": "invoice.expired" } },
+        "required": ["event_type"]
+      },
+      "then": {
+        "type": "object",
+        "properties": { "status": { "const": "expired" } }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": { "event_type": { "const": "invoice.cancelled" } },
+        "required": ["event_type"]
+      },
+      "then": {
+        "type": "object",
+        "properties": { "status": { "const": "cancelled" } }
+      }
+    }
+  ]
+}

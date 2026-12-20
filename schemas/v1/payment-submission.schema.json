@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Paymos-labs/a2a-paymos/tree/main/schemas/v1/payment-submission.schema.json",
+  "title": "paymos.payment.submission",
+  "description": "Advisory payer submission or rail-selection payload sent by a Client Agent in a ROLE_USER A2A Message. Merchant Agents MUST verify settlement via HMAC-SHA256 webhook or authenticated Paymos API query before completing a task.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["invoice_id", "mode"],
+  "properties": {
+    "invoice_id": {
+      "type": "string",
+      "pattern": "^inv_[A-Za-z0-9][A-Za-z0-9_-]{0,123}$"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["hosted_checkout", "direct_transfer", "confirm_payment"]
+    },
+    "currency": {
+      "type": "string",
+      "enum": ["USDT", "USDC", "USD1", "DAI", "XAUT"]
+    },
+    "network": {
+      "type": "string",
+      "enum": [
+        "TRC20", "ERC20", "BEP20", "POLYGON", "ARBITRUM", "OPTIMISM",
+        "BASE", "TON", "AVAX", "SOL", "NEAR", "SUI", "PLASMA"
+      ]
+    },
+    "tx_hash": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "submitted_at": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "if": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "const": "confirm_payment"
+      }
+    },
+    "required": ["mode"]
+  },
+  "then": {
+    "type": "object",
+    "properties": {
+      "currency": {},
+      "network": {}
+    },
+    "required": ["currency", "network"]
+  }
+}

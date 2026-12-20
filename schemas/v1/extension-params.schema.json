@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Paymos-labs/a2a-paymos/tree/main/schemas/v1/extension-params.schema.json",
+  "title": "Paymos A2A AgentExtension Params (v1)",
+  "description": "Configuration parameters advertised inside AgentCard.capabilities.extensions[].params for the A2A Paymos Crypto Payments Extension (v1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "environment", "modes", "settlementAssets", "networks"],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "environment": {
+      "type": "string",
+      "enum": ["live", "test"]
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["hosted_checkout", "direct_transfer", "payment_channel"]
+      }
+    },
+    "currencies": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "USDT", "USDC", "USD1", "DAI", "XAUT",
+          "JPY", "KRW", "VND", "CLP",
+          "BHD", "KWD",
+          "USD", "EUR", "GBP", "CHF", "CAD", "AUD", "NZD", "PLN", "CZK", "DKK",
+          "SEK", "NOK", "HUF", "RUB", "UAH", "GEL", "CNY", "HKD", "INR", "IDR",
+          "MYR", "PHP", "THB", "PKR", "SGD", "BRL", "MXN", "ARS", "TRY", "AED",
+          "ILS", "NGN", "ZAR", "BDT", "BMD", "LKR", "MMK", "SAR", "TWD"
+        ]
+      }
+    },
+    "settlementAssets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["USDT", "USDC", "USD1", "DAI", "XAUT"]
+      }
+    },
+    "networks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 13,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "TRC20", "ERC20", "BEP20", "POLYGON", "ARBITRUM", "OPTIMISM",
+          "BASE", "TON", "AVAX", "SOL", "NEAR", "SUI", "PLASMA"
+        ]
+      }
+    },
+    "supportsRefunds": {
+      "type": "boolean"
+    },
+    "supportsLatePaymentNotice": {
+      "type": "boolean"
+    }
+  },
+  "if": {
+    "type": "object",
+    "properties": {
+      "modes": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1,
+        "items": {
+          "const": "payment_channel"
+        }
+      }
+    },
+    "required": ["modes"]
+  },
+  "then": {
+    "type": "object",
+    "properties": {
+      "networks": {
+        "type": "array",
+        "maxItems": 11,
+        "items": {
+          "type": "string",
+          "enum": [
+            "TRC20", "ERC20", "BEP20", "POLYGON", "ARBITRUM", "OPTIMISM",
+            "BASE", "TON", "AVAX", "SOL", "PLASMA"
+          ]
+        }
+      }
+    }
+  }
+}

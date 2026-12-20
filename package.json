@@ -1,0 +1,132 @@
+{
+  "name": "a2a-paymos",
+  "version": "1.0.0",
+  "description": "A2A v1.0 Paymos Crypto Payments Extension: normative specification, JSON Schemas, zero-dependency TypeScript Reference SDK, and automated conformance suite",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Paymos Labs <support@paymos.io>",
+  "homepage": "https://github.com/Paymos-labs/a2a-paymos",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Paymos-labs/a2a-paymos.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Paymos-labs/a2a-paymos/issues"
+  },
+  "keywords": [
+    "a2a",
+    "a2a-protocol",
+    "a2a-extension",
+    "agent2agent",
+    "agentic-commerce",
+    "paymos",
+    "crypto-payments",
+    "stablecoins",
+    "usdt",
+    "usdc",
+    "xaut",
+    "hmac-sha256",
+    "rfc9457",
+    "webhooks",
+    "conformance",
+    "typescript",
+    "zero-dependency"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "sideEffects": false,
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.cts",
+        "default": "./dist/cjs/index.cjs"
+      }
+    },
+    "./extension": {
+      "import": {
+        "types": "./dist/esm/extension.d.ts",
+        "default": "./dist/esm/extension.js"
+      },
+      "require": {
+        "types": "./dist/cjs/extension.d.cts",
+        "default": "./dist/cjs/extension.cjs"
+      }
+    },
+    "./flows": {
+      "import": {
+        "types": "./dist/esm/flows.d.ts",
+        "default": "./dist/esm/flows.js"
+      },
+      "require": {
+        "types": "./dist/cjs/flows.d.cts",
+        "default": "./dist/cjs/flows.cjs"
+      }
+    },
+    "./client": {
+      "import": {
+        "types": "./dist/esm/client.d.ts",
+        "default": "./dist/esm/client.js"
+      },
+      "require": {
+        "types": "./dist/cjs/client.d.cts",
+        "default": "./dist/cjs/client.cjs"
+      }
+    },
+    "./webhook": {
+      "import": {
+        "types": "./dist/esm/webhook.d.ts",
+        "default": "./dist/esm/webhook.js"
+      },
+      "require": {
+        "types": "./dist/cjs/webhook.d.cts",
+        "default": "./dist/cjs/webhook.cjs"
+      }
+    },
+    "./conformance": {
+      "import": {
+        "types": "./dist/esm/conformance.d.ts",
+        "default": "./dist/esm/conformance.js"
+      },
+      "require": {
+        "types": "./dist/cjs/conformance.d.cts",
+        "default": "./dist/cjs/conformance.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "spec",
+    "schemas",
+    "conformance",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "MAINTAINERS.md"
+  ],
+  "scripts": {
+    "clean": "node -e \"import('node:fs').then((fs) => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "conformance": "node conformance/run.mjs",
+    "prepack": "npm run typecheck && npm run build && npm test && npm run conformance"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Paymos-labs/a2a-paymos/tree/main/schemas/v1/payment-refund.schema.json",
+  "title": "paymos.payment.refund",
+  "description": "Server-calculated Paymos Merchant API v1 refund record matching /v1/refunds and withdrawal.* refund webhook payloads.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "withdrawal_id",
+    "invoice_id",
+    "mode",
+    "amount",
+    "currency",
+    "network",
+    "status",
+    "first_sender",
+    "created_at",
+    "type",
+    "project_id",
+    "is_test"
+  ],
+  "properties": {
+    "withdrawal_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "invoice_id": {
+      "type": "string",
+      "pattern": "^inv_[A-Za-z0-9][A-Za-z0-9_-]{0,123}$"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["full", "overpayment"]
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$",
+      "not": {
+        "type": "string",
+        "pattern": "^0(?:\\.0+)?$"
+      }
+    },
+    "currency": {
+      "type": "string",
+      "enum": ["USDT", "USDC", "USD1", "DAI", "XAUT"]
+    },
+    "network": {
+      "type": "string",
+      "enum": [
+        "TRC20", "ERC20", "BEP20", "POLYGON", "ARBITRUM", "OPTIMISM",
+        "BASE", "TON", "AVAX", "SOL", "PLASMA"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "created",
+        "pending_review",
+        "signed",
+        "cancelling",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "first_sender": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "created_at": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "type": {
+      "const": "refund"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^prj_[A-Za-z0-9][A-Za-z0-9_-]{0,123}$"
+    },
+    "is_test": {
+      "type": "boolean"
+    },
+    "external_order_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "is_final": {
+      "type": "boolean"
+    },
+    "completed_at": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "destination_address": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "tx_hash": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "explorer_url": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "null" }
+      ]
+    }
+  }
+}

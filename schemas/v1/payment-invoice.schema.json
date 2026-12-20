@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Paymos-labs/a2a-paymos/tree/main/schemas/v1/payment-invoice.schema.json",
+  "title": "paymos.payment.invoice",
+  "description": "Sanitized Paymos Merchant API v1 invoice state emitted by a Merchant Agent in A2A v1.0 TaskStatusUpdateEvent or Message metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["invoice_id", "status", "is_final", "is_test"],
+  "properties": {
+    "invoice_id": {
+      "type": "string",
+      "pattern": "^inv_[A-Za-z0-9][A-Za-z0-9_-]{0,123}$"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^prj_[A-Za-z0-9][A-Za-z0-9_-]{0,123}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "awaiting_client",
+        "awaiting_payment",
+        "confirming",
+        "underpaid_waiting",
+        "paid",
+        "paid_over",
+        "underpaid",
+        "expired",
+        "cancelled"
+      ]
+    },
+    "is_final": {
+      "type": "boolean"
+    },
+    "is_test": {
+      "type": "boolean"
+    },
+    "payment_url": {
+      "type": "string",
+      "pattern": "^https://(?:checkout\\.paymos\\.io/invoice|pay\\.paymos\\.io/i)/inv_[A-Za-z0-9][A-Za-z0-9_-]{0,123}$"
+    },
+    "hosted_checkout_url": {
+      "type": "string",
+      "pattern": "^https://(?:checkout\\.paymos\\.io/invoice|pay\\.paymos\\.io/i)/inv_[A-Za-z0-9][A-Za-z0-9_-]{0,123}$"
+    },
+    "external_order_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$"
+    },
+    "currency": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 5
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "external_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "amount": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 5 },
+        "network": {
+          "type": "string",
+          "enum": [
+            "TRC20", "ERC20", "BEP20", "POLYGON", "ARBITRUM", "OPTIMISM",
+            "BASE", "TON", "AVAX", "SOL", "NEAR", "SUI", "PLASMA"
+          ]
+        },
+        "client_id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "price_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "products": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "quantity", "unit_amount"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+              "quantity": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+              "unit_amount": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" }
+            }
+          }
+        }
+      }
+    },
+    "payment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "network": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "currency": { "type": "string", "enum": ["USDT", "USDC", "USD1", "DAI", "XAUT"] },
+        "chain_id": {
+          "oneOf": [
+            { "type": "integer", "minimum": 1 },
+            { "type": "integer", "enum": [-239, -21, -15, -2] },
+            { "type": "null" }
+          ]
+        },
+        "address": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "contract_address": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "expected": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "paid": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "remaining": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "fee": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "net": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "exchange_rate": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "received": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+        "tx_hash": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "transfers": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tx_hash", "amount", "status"],
+            "properties": {
+              "tx_hash": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "amount": { "type": "string", "pattern": "^(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,18})?$" },
+              "status": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "created_at": { "type": "integer", "minimum": 1 },
+              "confirmed_at": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 1 },
+                  { "type": "null" }
+                ]
+              },
+              "required_confirmations": { "type": "integer", "minimum": 0 },
+              "estimated_confirmation_at": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 1 },
+                  { "type": "null" }
+                ]
+              },
+              "explorer_url": {
+                "oneOf": [
+                  { "type": "string" },
+                  { "type": "null" }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "created_at": { "type": "integer", "minimum": 1 },
+    "updated_at": { "type": "integer", "minimum": 1 },
+    "expires_at": { "type": "integer", "minimum": 1 },
+    "completed_at": { "type": "integer", "minimum": 1 },
+    "paid_late_at": { "type": "integer", "minimum": 1 }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["paid", "paid_over", "underpaid", "expired", "cancelled"]
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "is_final": { "const": true }
+        }
+      },
+      "else": {
+        "type": "object",
+        "properties": {
+          "is_final": { "const": false }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "paid_late_at": {}
+        },
+        "required": ["paid_late_at"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["expired", "underpaid"]
+          }
+        }
+      }
+    }
+  ]
+}
