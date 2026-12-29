@@ -808,8 +808,43 @@ test("[HIGH-03 & MED-04 & LOW-02] closed list query allowlists, RFC 3339 refunds
       currency: "USDT",
       amount: "50.25",
       external_order_id: "payout_1",
+      max_fee: "1.50",
     });
     assert.equal(wdr.withdrawal_id, "wdr_1");
+    const lastWithdrawalReq = seen.findLast((entry) => entry.method === "POST" && entry.url === "/v1/withdrawals");
+    assert.equal(JSON.parse(lastWithdrawalReq.body).max_fee, "1.50");
+    await payoutClient.createWithdrawal({
+      destination_address: "T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb",
+      network: "TRC20",
+      currency: "USDT",
+      amount: "50.25",
+      external_order_id: "payout_zero_fee",
+      max_fee: "0",
+    });
+    await assert.rejects(
+      () =>
+        payoutClient.createWithdrawal({
+          destination_address: "T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb",
+          network: "TRC20",
+          currency: "USDT",
+          amount: "50.25",
+          external_order_id: "payout_bad_fee_empty",
+          max_fee: "",
+        }),
+      /max_fee must be/i,
+    );
+    await assert.rejects(
+      () =>
+        payoutClient.createWithdrawal({
+          destination_address: "T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb",
+          network: "TRC20",
+          currency: "USDT",
+          amount: "50.25",
+          external_order_id: "payout_bad_fee_float",
+          max_fee: 1.5,
+        }),
+      /numeric/i,
+    );
     assert.equal((await payoutClient.getWithdrawal("wdr_1")).status, "signed");
     await assert.rejects(() => payoutClient.listWithdrawals({ currency: "USDT" }), /Unsupported query parameter/i);
     await assert.rejects(() => payoutClient.listWithdrawals({ network: "TRC20" }), /Unsupported query parameter/i);

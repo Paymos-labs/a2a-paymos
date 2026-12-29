@@ -75,6 +75,10 @@ export interface ProblemDetailsData {
   readonly errors?: readonly ProblemErrorItem[] | undefined;
   readonly trace_id?: string | undefined;
   readonly category?: PaymosHttpErrorCategory | undefined;
+  readonly actual_fee?: string | undefined;
+  readonly max_fee?: string | undefined;
+  readonly existing_withdrawal_id?: string | undefined;
+  readonly conflicting_fields?: readonly string[] | undefined;
 }
 
 export interface CreateProblemDetailsInput {
@@ -862,6 +866,21 @@ export function parseProblemDetails(
     }
   }
 
+  let parsedConflictingFields: readonly string[] | undefined;
+  if (Array.isArray(rec.conflicting_fields)) {
+    const fields: string[] = [];
+    for (const rawField of rec.conflicting_fields.slice(0, MAX_PROBLEM_ERRORS)) {
+      if (typeof rawField !== "string") continue;
+      const cleanField = redactAndTruncate(rawField, 64, secrets);
+      if (cleanField !== "") {
+        fields.push(cleanField);
+      }
+    }
+    if (fields.length > 0) {
+      parsedConflictingFields = Object.freeze(fields);
+    }
+  }
+
   const category = getPaymosHttpErrorCategory(rec.status);
   const title = redactAndTruncate(rec.title, 128, secrets);
   const detail = redactAndTruncate(rec.detail, MAX_PROBLEM_STRING_LENGTH, secrets);
@@ -891,6 +910,25 @@ export function parseProblemDetails(
           return cleanTrace !== "" ? { trace_id: cleanTrace } : {};
         })()
       : {}),
+    ...(typeof rec.actual_fee === "string"
+      ? (() => {
+          const cleanActualFee = redactAndTruncate(rec.actual_fee, 64, secrets);
+          return cleanActualFee !== "" ? { actual_fee: cleanActualFee } : {};
+        })()
+      : {}),
+    ...(typeof rec.max_fee === "string"
+      ? (() => {
+          const cleanMaxFee = redactAndTruncate(rec.max_fee, 64, secrets);
+          return cleanMaxFee !== "" ? { max_fee: cleanMaxFee } : {};
+        })()
+      : {}),
+    ...(typeof rec.existing_withdrawal_id === "string"
+      ? (() => {
+          const cleanExistingId = redactAndTruncate(rec.existing_withdrawal_id, 128, secrets);
+          return cleanExistingId !== "" ? { existing_withdrawal_id: cleanExistingId } : {};
+        })()
+      : {}),
+    ...(parsedConflictingFields !== undefined ? { conflicting_fields: parsedConflictingFields } : {}),
     ...(category !== undefined ? { category } : {}),
   });
 }

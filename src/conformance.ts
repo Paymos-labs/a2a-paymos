@@ -55,7 +55,7 @@ import type { A2AMessage, PaymosInvoiceState, PaymosPaymentSettlement, PaymosRef
 import { parsePaymosWebhookEvent, verifyPaymosWebhook } from "./webhook.js";
 
 export const PINNED_CONTRACT_SHA256 =
-  "1b9634a0455c6af096d8baf744bf6e39b2eccb28f59f14100f132d47e5906dee" as const;
+  "971457808fade3e08ceadeaa7f4179a79777cab8e128bb800fe1eecdf197340c" as const;
 
 export interface ConformanceCheckResult {
   readonly id: string;

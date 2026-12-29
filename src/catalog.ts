@@ -32,7 +32,7 @@ export {
   type CheckoutUrlValidationResult,
 };
 
-export const PACKAGE_VERSION = "1.0.0" as const;
+export const PACKAGE_VERSION = "1.0.1" as const;
 
 /** Canonical User-Agent header value (prefixed with `paymos-` per contract.json). */
 export const PAYMOS_USER_AGENT = `paymos-a2a/${PACKAGE_VERSION}` as const;

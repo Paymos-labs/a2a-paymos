@@ -2,6 +2,12 @@
 
 All notable changes to `a2a-paymos` are documented in this file.
 
+## [Unreleased]
+
+## [1.0.1] - 2026-12-29
+
+- fix(plugins): bump Woo 11.4 / GF WP 7.2 compatibility, wire LearnPress 20/20 tests and CI, fix a2a homepage
+
 ## [1.0.0] - 2026-12-20
 
 ### Added

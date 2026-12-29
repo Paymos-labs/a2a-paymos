@@ -102,4 +102,42 @@ test("problem_details flat and multi vectors parse cleanly with strict RFC 9457 
   const firstErr = multi.errors?.at(0);
   assert.equal(firstErr?.code, "field_required");
   assert.equal(firstErr?.field, "address");
+
+  const feeExceeded = parseProblemDetails(
+    JSON.stringify({
+      type: "https://paymos.io/docs/errors/codes#withdrawal_fee_exceeded",
+      title: "Conflict",
+      status: 409,
+      detail: "Actual withdrawal fee (1.7 USDT) exceeds max_fee (1 USDT).",
+      code: "withdrawal_fee_exceeded",
+      actual_fee: "1.7",
+      max_fee: "1",
+    }),
+  );
+  assert.ok(feeExceeded);
+  assert.equal(feeExceeded.status, 409);
+  assert.equal(feeExceeded.code, "withdrawal_fee_exceeded");
+  assert.equal(feeExceeded.actual_fee, "1.7");
+  assert.equal(feeExceeded.max_fee, "1");
+  assert.equal(feeExceeded.existing_withdrawal_id, undefined);
+  assert.equal(feeExceeded.conflicting_fields, undefined);
+
+  const idempConflict = parseProblemDetails(
+    JSON.stringify({
+      type: "https://paymos.io/docs/errors/codes#withdrawal_idempotency_conflict",
+      title: "Conflict",
+      status: 409,
+      detail: "external_order_id is already used by another withdrawal with different parameters.",
+      code: "withdrawal_idempotency_conflict",
+      existing_withdrawal_id: "wdr_01JXYZ",
+      conflicting_fields: ["amount", "network"],
+    }),
+  );
+  assert.ok(idempConflict);
+  assert.equal(idempConflict.status, 409);
+  assert.equal(idempConflict.code, "withdrawal_idempotency_conflict");
+  assert.equal(idempConflict.existing_withdrawal_id, "wdr_01JXYZ");
+  assert.deepEqual(idempConflict.conflicting_fields, ["amount", "network"]);
+  assert.equal(idempConflict.actual_fee, undefined);
+  assert.equal(idempConflict.max_fee, undefined);
 });

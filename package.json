@@ -1,11 +1,11 @@
 {
   "name": "a2a-paymos",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A2A v1.0 Paymos Crypto Payments Extension: normative specification, JSON Schemas, zero-dependency TypeScript Reference SDK, and automated conformance suite",
   "type": "module",
   "license": "Apache-2.0",
   "author": "Paymos Labs <support@paymos.io>",
-  "homepage": "https://github.com/Paymos-labs/a2a-paymos",
+  "homepage": "https://paymos.io",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Paymos-labs/a2a-paymos.git"

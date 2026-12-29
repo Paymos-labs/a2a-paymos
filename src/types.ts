@@ -138,13 +138,14 @@ export interface SimulatePaymosInvoicePaymentInput {
   readonly stage: PaymosSandboxInvoiceStage;
 }
 
-/** Input payload for `POST /v1/withdrawals` (`rk_*` Payout key ONLY; strictly 5 fields, no `project_id`). */
+/** Input payload for `POST /v1/withdrawals` (`rk_*` Payout key ONLY; optional `max_fee`, no `project_id`). */
 export interface CreatePaymosWithdrawalInput {
   readonly destination_address: string;
   readonly network: PaymosWithdrawalNetwork;
   readonly currency: PaymosCryptoAsset;
   readonly amount: string;
   readonly external_order_id: string;
+  readonly max_fee?: string | undefined;
 }
 
 /** Normalized Paymos withdrawal wire record returned by `/v1/withdrawals`. */

@@ -231,6 +231,8 @@ const FINANCIAL_AMOUNT_FIELD_NAMES: ReadonlySet<string> = new Set([
   "gross",
   "net",
   "fee",
+  "actual_fee",
+  "max_fee",
   "network_fee",
   "processing_fee",
   "balance",
@@ -298,6 +300,7 @@ const ALLOWED_CREATE_WITHDRAWAL_FIELDS: ReadonlySet<string> = new Set([
   "currency",
   "amount",
   "external_order_id",
+  "max_fee",
 ]);
 const ALLOWED_WITHDRAWAL_LIST_FIELDS: ReadonlySet<string> = new Set([
   "limit",
@@ -2794,7 +2797,7 @@ export function createPaymosClient(options: PaymosClientOptions): PaymosClient {
     for (const key of Object.getOwnPropertyNames(input)) {
       if (!ALLOWED_CREATE_WITHDRAWAL_FIELDS.has(key)) {
         throw new RangeError(
-          `Unsupported field "${key}" on POST /v1/withdrawals; allowed fields are destination_address, network, currency, amount, and external_order_id only (no project_id).`,
+          `Unsupported field "${key}" on POST /v1/withdrawals; allowed fields are destination_address, network, currency, amount, external_order_id, and optional max_fee only (no project_id).`,
         );
       }
     }
@@ -2824,6 +2827,11 @@ export function createPaymosClient(options: PaymosClientOptions): PaymosClient {
         "createWithdrawal amount must be a positive canonical decimal string (up to 18 decimals, never a float).",
       );
     }
+    if (input.max_fee !== undefined && !isCanonicalNonNegativeDecimal18(input.max_fee)) {
+      throw new RangeError(
+        "createWithdrawal max_fee must be a non-negative canonical decimal string (up to 18 decimals, never a float).",
+      );
+    }
     const extOrderId = assertValidExternalOrderId(input.external_order_id, 200, false);
 
     const raw = await executeSignedRequest("POST", "/v1/withdrawals", undefined, {
@@ -2832,6 +2840,7 @@ export function createPaymosClient(options: PaymosClientOptions): PaymosClient {
       currency: rawCurrency,
       amount: input.amount,
       external_order_id: extOrderId,
+      ...(input.max_fee !== undefined ? { max_fee: input.max_fee } : {}),
     });
     return normalizeWithdrawalRecord(raw, expectedIsTest);
   }
